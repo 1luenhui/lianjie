@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清风廉韵 · 大学生廉洁文化科普</title>
+<style>
+  /* ===== 设计变量 ===== */
+  :root {
+    --bg-light: #f7f6f2;
+    --bg-dark: #2c4a3b;
+    --primary: #234938;
+    --text-main: #333333;
+    --text-gray: #6b6b6b;
+    --text-red: #b34646;
+    --tag-border: #d3c4a3;
+    --tag-text: #927e55;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  
+  body {
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    line-height: 1.6;
+    padding-bottom: 50px;
+    overflow-x: hidden;
+  }
+
+  /* 两侧竹子装饰 */
+  .bamboo-deco { position: fixed; top: 0; height: 100vh; width: 100px; z-index: -1; pointer-events: none; opacity: 0.15; }
+  .bamboo-left { left: 0; }
+  .bamboo-right { right: 0; transform: scaleX(-1); }
+  @media (max-width: 900px) { .bamboo-deco { display: none; } }
+
+  /* 布局容器 */
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 10; }
+
+  /* 隐藏类 */
+  .hidden { display: none !important; }
+
+  /* 顶部导航 */
+  .nav-steps { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; font-size: 14px; color: #a39171; }
+  .nav-step.active { color: var(--primary); font-weight: bold; border-bottom: 2px solid var(--primary); padding-bottom: 4px; }
+
+  /* 标题 */
+  .section-header { margin-bottom: 24px; }
+  .section-title { font-size: 28px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 12px; margin-bottom: 8px;}
+  .section-num { color: #a39171; font-size: 20px; font-weight: normal; font-family: serif;}
+  .section-sub { font-size: 15px; color: var(--text-gray); margin-bottom: 16px; }
+  .divider { width: 40px; height: 4px; background-color: #a39171; border-radius: 2px; }
+
+  /* 第一页：科普 */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--white); border-radius: 12px; padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    border-left: 4px solid var(--primary);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .tag {
+    display: inline-block; padding: 3px 10px; border: 1px solid var(--tag-border);
+    color: var(--tag-text); border-radius: 20px; font-size: 12px; align-self: flex-start;
+  }
+  .card h3 { font-size: 18px; color: var(--primary); font-weight: bold; }
+  .card p { font-size: 14.5px; color: #4a4a4a; line-height: 1.8; text-align: justify;}
+  .highlight { color: var(--text-red); font-weight: bold; }
+
+  /* 第二页：故事 */
+  .dark-section {
+    background-color: var(--bg-dark); padding: 40px; border-radius: 16px;
+    color: var(--white); box-shadow: 0 10px 30px rgba(35, 73, 56, 0.2);
+  }
+  .dark-section .section-title { color: var(--white); }
+  .dark-section .section-num { color: #8fb8a0; }
+  .dark-section .section-sub { color: #a4c2b0; }
+  .dark-section .divider { background-color: #8fb8a0; }
+
+  .story-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 24px; margin-bottom: 20px;
+  }
+  .story-card:last-child { margin-bottom: 0; }
+  .story-source { font-size: 13px; color: #8fb8a0; margin-bottom: 6px; font-family: serif;}
+  .story-title { font-size: 18px; font-weight: bold; margin-bottom: 12px; color: #f0e6d2;}
+  .story-text { font-size: 14.5px; color: #d1e0d7; line-height: 1.8; margin-bottom: 16px; text-align: justify;}
+  .story-moral { font-size: 14px; color: #f0e6d2; padding-top: 16px; border-top: 1px dashed rgba(255,255,255,0.2); }
+
+  /* 第三页：答题 */
+  .quiz-card {
+    background: var(--white); border-radius: 16px; padding: 30px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+  }
+  .quiz-meta { font-size: 14px; color: var(--tag-text); margin-bottom: 12px; font-weight: bold;}
+  .quiz-question { font-size: 20px; font-weight: bold; color: var(--primary); margin-bottom: 24px; }
+  
+  .option {
+    display: flex; align-items: center; background-color: #fbfbf9;
+    border: 1px solid #e6e4dc; border-radius: 10px; padding: 16px 20px;
+    margin-bottom: 14px; cursor: pointer; transition: all 0.2s;
+    font-size: 16px; color: #333; text-align: left; width: 100%;
+  }
+  .option:hover { background-color: #f2f0e9; border-color: #d1cbb8; }
+  .option.correct { background-color: #eef6f0; border-color: #6f9c7d; color: #1b5e20; }
+  .option.wrong { background-color: #fbefef; border-color: #c96a6a; color: #b71c1c; }
+  .option:disabled { cursor: default; }
+
+  .feedback {
+    background-color: #f6f5f0; border-left: 4px solid var(--primary);
+    padding: 16px; border-radius: 0 8px 8px 0; margin-top: 24px;
+    font-size: 15px; line-height: 1.7; color: #444;
+  }
+
+  /* 按钮控制 */
+  .btn-wrap { display: flex; justify-content: center; gap: 16px; margin-top: 30px; }
+  .btn-wrap.space-between { justify-content: space-between; }
+  
+  .btn {
+    background-color: var(--primary); color: var(--white); border: none;
+    padding: 14px 32px; font-size: 16px; font-weight: bold; border-radius: 30px;
+    cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 16px rgba(35, 73, 56, 0.2);
+  }
+  .btn:hover { background-color: #1a3a2a; transform: translateY(-2px); }
+  .btn-outline {
+    background-color: transparent; color: var(--primary); border: 2px solid var(--primary); box-shadow: none;
+  }
+  .btn-outline:hover { background-color: rgba(35,73,56,0.05); color: var(--primary); }
+  .dark-section .btn-outline { color: var(--white); border-color: rgba(255,255,255,0.5); }
+  .dark-section .btn-outline:hover { background-color: rgba(255,255,255,0.1); }
+
+  /* 结果页 */
+  .result-card { text-align: center; padding: 50px 20px;}
+  .score-title { font-size: 32px; color: var(--primary); font-weight: 800; margin-bottom: 20px;}
+  .score-desc { font-size: 16px; color: var(--text-gray); background: #f7f6f2; padding: 20px; border-radius: 10px; margin-bottom: 30px;}
+</style>
+</head>
+<body>
+
+<div class="bamboo-deco bamboo-left">
+  <svg viewBox="0 0 100 900" preserveAspectRatio="xMidYMid slice"><path d="M50 900 C46 700 54 500 50 300 C48 150 52 50 50 0" stroke="#234938" stroke-width="6" fill="none"/><g stroke="#234938" stroke-width="2"><path d="M41 800 L59 800"/><path d="M41 600 L59 600"/><path d="M41 400 L59 400"/><path d="M41 200 L59 200"/></g><g fill="#234938"><path d="M50 200 C70 170 90 160 100 170 C80 190 70 210 50 200Z"/><path d="M50 400 C70 370 90 360 100 370 C80 390 70 410 50 400Z"/><path d="M50 600 C70 570 90 560 100 570 C80 590 70 610 50 600Z"/></g></svg>
+</div>
+<div class="bamboo-deco bamboo-right">
+  <svg viewBox="0 0 100 900" preserveAspectRatio="xMidYMid slice"><path d="M50 900 C54 750 46 600 50 450 C52 300 48 150 50 0" stroke="#234938" stroke-width="5" fill="none"/><g stroke="#234938" stroke-width="2"><path d="M41 750 L59 750"/><path d="M41 550 L59 550"/><path d="M41 350 L59 350"/><path d="M41 150 L59 150"/></g><g fill="#234938"><path d="M50 150 C70 130 90 120 100 130 C80 150 70 160 50 150Z"/><path d="M50 350 C70 330 90 320 100 330 C80 350 70 360 50 350Z"/><path d="M50 550 C70 530 90 520 100 530 C80 550 70 560 50 550Z"/></g></svg>
+</div>
+
+<div class="container">
+  
+  <!-- 顶部导航指示器 -->
+  <div class="nav-steps" id="navSteps">
+    <span class="nav-step active" id="step1">壹 · 科普</span>
+    <span class="nav-step" id="step2">贰 · 故事</span>
+    <span class="nav-step" id="step3">叁 · 问答</span>
+  </div>
+
+  <!-- 第一页 -->
+  <div id="page-1">
+    <div class="section-header">
+      <div class="section-title"><span class="section-num">壹</span>廉洁，离大学生有多近？</div>
+      <div class="section-sub">廉洁不只是“当官不贪”——对青年学子而言，它是每一次选择的诚信底色。</div>
+      <div class="divider"></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag">学术诚信</span>
+        <h3>考试与论文：不作弊、不抄袭</h3>
+        <p>代考、夹带、抄袭他人成果、AI 代写冒充原创，都是学术不端。<span class="highlight">诚信是最早的"廉洁考核"</span>。守住了考场与论文的底线，才守得住未来的职业底线。</p >
+      </div>
+      <div class="card">
+        <span class="tag">评奖评优</span>
+        <h3>奖学金与荣誉：不弄虚、不请托</h3>
+        <p>综合测评加分实事求是，材料不夸大、不伪造；<span class="highlight">不靠请客送礼换选票与人情</span>。靠实力得来的荣誉，才经得起复查。</p >
+      </div>
+      <div class="card">
+        <span class="tag">学生干部</span>
+        <h3>班费与公务：公开、透明、可查</h3>
+        <p>班费收支定期公示，采购留凭证，账目可追溯；评优、推优按规则投票公示。<span class="highlight">权力再小，也要在阳光下运行</span>。</p >
+      </div>
+      <div class="card">
+        <span class="tag">网络言行</span>
+        <h3>数字时代：不用技术作恶</h3>
+        <p>写代码守规矩：不刷票、不爬隐私、不做外挂与作弊工具；<span class="highlight">技术能力越大，越要有敬畏</span>——这正是"代码守廉洁"的含义。</p >
+      </div>
+    </div>
+    <div class="btn-wrap">
+<!-- 绑定了 id 的按钮 -->
+      <button id="toPage2" class="btn">进入下一幕：古人故事 ➔</button>
+    </div>
+  </div>
+
+  <!-- 第二页 -->
+  <div id="page-2" style="display: none;">
+    <div class="dark-section">
+      <div class="section-header">
+        <div class="section-title"><span class="section-num">贰</span>两袖清风的古人</div>
+        <div class="section-sub">两个流传千年的典故，讲的都是同一件事：没人看见的地方，才是真正的考验。</div>
+        <div class="divider"></div>
+      </div>
+      <div class="story-card">
+        <div class="story-source">《后汉书·杨震传》· 东汉</div>
+        <div class="story-title">杨震暮夜却金 —— “四知”先生</div>
+        <div class="story-text">杨震赴任东莱太守，途经昌邑。县令王密是他举荐的门生，夜里怀揣十斤黄金前来相谢，说："暮夜无知者。"杨震答："天知，神知，我知，子知。何谓无知！"王密羞愧而退。</div>
+        <div class="story-moral">启示：真正的廉洁，是不自欺。无人监督处，恰是试金石。</div>
+      </div>
+      <div class="story-card">
+        <div class="story-source">《明史·于谦传》· 明代</div>
+        <div class="story-title">于谦两袖清风 —— 带去的只有诗</div>
+        <div class="story-text">于谦任地方官进京述职，当时官员入京都要带土产打点权贵。他却两手空空，还写诗自嘲："清风两袖朝天去，免得闾阎话短长。"绝不随波逐流，靠政绩立身。</div>
+        <div class="story-moral">启示：不随波逐流看似吃亏，实则是硬的底气。</div>
+      </div>
+    </div>
+    <div class="btn-wrap space-between">
+      <button id="backToPage1" class="btn btn-outline">⬅ 返回科普</button>
+      <button id="toPage3" class="btn">进入廉洁问答 ➔</button>
+    </div>
+  </div>
+
+  <!-- 第三页 -->
+  <div id="page-3" style="display: none;">
+    <!-- 答题区 -->
+    <div id="quizContainer">
+      <div class="section-header">
+        <div class="section-title"><span class="section-num">叁</span>廉洁知识小问答</div>
+        <div class="section-sub">6 道选择题，点选答案即判对错，答完查看你的"清风指数"。</div>
+        <div class="divider"></div>
+      </div>
+      <div class="quiz-card">
+        <div id="quizMeta" class="quiz-meta"></div>
+        <div id="quizQuestion" class="quiz-question"></div>
+        <div id="optionsBox"></div>
+        <div id="feedback" class="feedback" style="display: none;"></div>
+        <div class="btn-wrap">
+          <button id="nextBtn" class="btn" style="display: none;">下一题</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结果区 -->
+    <div id="resultContainer" style="display: none;">
+      <div class="quiz-card result-card">
+        <div class="section-title" style="justify-content: center; margin-bottom: 30px;">答题完成</div>
+        <div id="scoreTitle" class="score-title"></div>
+        <div id="scoreDesc" class="score-desc"></div>
+        <div class="btn-wrap">
+          <button id="resultBackHome" class="btn btn-outline">回到首页</button>
+          <button id="restartBtn" class="btn">重新挑战</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ===== 极简稳妥的切页逻辑 =====
+  function showPage(pageNum) {
+    // 先全部隐藏
+    document.getElementById('page-1').style.display = 'none';
+    document.getElementById('page-2').style.display = 'none';
+    document.getElementById('page-3').style.display = 'none';
+    
+    // 显示目标页
+    document.getElementById('page-' + pageNum).style.display = 'block';
+    
+    // 更新导航高亮
+    document.getElementById('step1').className = 'nav-step';
+    document.getElementById('step2').className = 'nav-step';
+    document.getElementById('step3').className = 'nav-step';
+    document.getElementById('step' + pageNum).className = 'nav-step active';
+
+    // 如果进入第三页，且已经显示结果，恢复答题状态
+    if(pageNum === 3 && document.getElementById('resultContainer').style.display === 'block') {
+      initQuiz();
+    }
+
+    window.scrollTo(0, 0);
+  }
+
+  // ===== 题库 =====
+  var questions = [
+    { tag: "学术诚信", question: "以下哪种行为属于学术不端？", options: ["A. 向老师请教论文思路", "B. 引用文献时规范标注出处", "C. 把 AI 生成的文章冒充原创提交", "D. 和同学讨论习题的解法"], answer: 2, explanation: "AI 生成内容不可直接冒充原创，这是严重的学术不端行为。" },
+    { tag: "学术诚信", question: "用 AI 辅助完成论文，符合规范的做法是——", options: ["A. 让 AI 全文代写后直接提交", "B. 标注 AI 辅助的部分，并自行核实内容", "C. 只改几个词绕过查重", "D. 让 AI 代替自己答辩"], answer: 1, explanation: "AI 是工具，使用时需诚实标注并核实准确性，责任始终在人。" },
+    { tag: "评奖评优", question: "综合测评加分时，正确的做法是——", options: ["A. 材料适当夸大一点没关系", "B. 实事求是，不夸大、不伪造", "C. 找同学帮忙“凑”证书", "D. 事后补开证明也来得及"], answer: 1, explanation: "评奖评优的公平基础在于材料的真实性，伪造材料属于严重违规。" },
+    { tag: "学生干部 · 班费公开", question: "作为班委管理班费，正确的做法是——", options: ["A. 收支不必公开，自己心里有数就行", "B. 定期公示收支明细并保留凭证", "C. 先用后补，省得麻烦", "D. 为了效率一个人说了算"], answer: 1, explanation: "集体资金必须在阳光下运行，定期公示和留痕是基本的规范。" },
+    { tag: "网络言行", question: "数字时代，利用专业技术的不当行为是——", options: ["A. 编写开源代码供学习", "B. 开发外挂或作弊工具", "C. 参与开源项目贡献", "D. 学习网络安全防御"], answer: 1, explanation: "技术是一把双刃剑，利用技术破坏公平（如开发外挂）违背了技术伦理。" },
+    { tag: "青年自律", question: "发现身边同学有轻微违规（如考试夹带小抄）苗头，合适的态度是——", options: ["A. 装作没看见", "B. 跟着一起做", "C. 私下提醒并劝阻", "D. 在网络上公开嘲讽"], answer: 2, explanation: "廉洁不仅要求自己守住底线，也需要在尊重他人的前提下善意提醒和制止。" }
+  ];
+
+  var currentIndex = 0;
+  var score = 0;
+  var answered = false;
+
+  // ===== 答题逻辑 =====
+  function initQuiz() {
+    currentIndex = 0;
+    score = 0;
+    document.getElementById('resultContainer').style.display = 'none';
+    document.getElementById('quizContainer').style.display = 'block';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    var q = questions[currentIndex];
+    answered = false;
+    
+    document.getElementById('quizMeta').innerText = 'Q' + (currentIndex + 1) + ' / ' + questions.length + ' · 对应科普：' + q.tag;
+    document.getElementById('quizQuestion').innerText = q.question;
+    
+    var optionsBox = document.getElementById('optionsBox');
+    optionsBox.innerHTML = '';
+    document.getElementById('feedback').style.display = 'none';
+    
+    var nextBtn = document.getElementById('nextBtn');
+    nextBtn.style.display = 'none';
+    nextBtn.innerText = (currentIndex === questions.length - 1) ? '查看结果' : '下一题';
+
+    for (var i = 0; i < q.options.length; i++) {
+      var btn = document.createElement('button');
+      btn.className = 'option';
+      btn.innerText = q.options[i];
+      
+      // 用最原始的闭包保存索引
+      (function(index, button) {
+        button.onclick = function() { selectOption(index, button); };
+      })(i, btn);
+      
+      optionsBox.appendChild(btn);
+    }
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+
+    var q = questions[currentIndex];
+    var allOptions = document.getElementById('optionsBox').getElementsByTagName('button');
+    for (var i = 0; i < allOptions.length; i++) {
+      allOptions[i].disabled = true;
+    }
+
+    if (index === q.answer) {
+      score++;
+      btn.className = 'option correct';
+    } else {
+      btn.className = 'option wrong';
+      allOptions[q.answer].className = 'option correct';
+    }
+
+    var fb = document.getElementById('feedback');
+    fb.style.display = 'block';
+    var status = (index === q.answer) ? '✅ 回答正确' : '❌ 回答错误';
+    fb.innerHTML = '<b>' + status + '</b><br><br>' + q.explanation;
+    
+    document.getElementById('nextBtn').style.display = 'inline-block';
+  }
+
+  function nextQuestion() {
+    if (!answered) return;
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+      window.scrollTo(0, 0);
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('resultContainer').style.display = 'block';
+    
+    document.getElementById('scoreTitle').innerText = '清风指数：' + score + ' / ' + questions.length;
+    
+    var msg = '';
+    if (score === questions.length) {
+      msg = '廉洁意识满分！你已经具备了极强的自律与规则意识，是校园清风的践行者。';
+    } else if (score >= 4) {
+      msg = '你的廉洁意识很不错，大部分判断都很准确！不过在某些容易被忽视的边界上，还可以再谨慎一些。';
+    } else {
+      msg = '廉洁不是抽象概念，它藏在这些具体的选择里。建议回到上面的科普和小故事再读一遍，相信你会有新的体会。';
+    }
+    document.getElementById('scoreDesc').innerText = msg;
+    window.scrollTo(0, 0);
+  }
+
+  // ===== 核心：在页面加载完成后，统一绑定所有按钮事件 =====
+  window.onload = function() {
+    // 切页按钮
+    document.getElementById('toPage2').onclick = function() { showPage(2); };
+    document.getElementById('backToPage1').onclick = function() { showPage(1); };
+    document.getElementById('toPage3').onclick = function() { 
+        showPage(3); 
+        initQuiz(); // 每次进入第三页都重置答题
+    };
+    document.getElementById('resultBackHome').onclick = function() { showPage(1); };
+    
+    // 答题按钮
+    document.getElementById('nextBtn').onclick = nextQuestion;
+    document.getElementById('restartBtn').onclick = initQuiz;
+  };
+</script>
+</body>
+</html>
